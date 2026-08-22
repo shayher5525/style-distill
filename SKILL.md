@@ -310,6 +310,28 @@ Averaging across a split produces a guide that is wrong for both halves.
 - [ ] The ready-to-use prompt matches the rule library
 - [ ] Report states: samples processed vs expected, files written, samples excluded and why
 
+## When the measurement script cannot run
+
+Some agents can read files but not execute them. The workflow still holds; only Step 1 changes.
+
+**Never fabricate numbers.** A fingerprint card with invented figures is worse than no card —
+it looks authoritative and cannot be checked. If measurements are unavailable, say so in the
+guide and cap what you claim.
+
+Two ways to proceed:
+
+1. **Ask the user to run it.** The script needs only Python 3.8+ and no packages:
+   `python3 scripts/style_stats.py <corpus_dir> --top 20`. Have them paste the output back.
+   This is the preferred route — the numbers stay real.
+2. **Count by hand, and mark the card as estimated.** Sentence counts, title lengths,
+   sub-heading inventories, bold counts, and punctuation tallies are all countable by reading.
+   Word-frequency and collocation tables are not reliably countable by hand: omit them rather
+   than guess, and note the omission.
+
+With hand counts, evidence grades still apply, but every quantitative form line must be marked
+`(estimated)`. Rules that depend on a metric you could not obtain stay at `provisional`
+regardless of sample count.
+
 ## What this skill is not
 
 - **Not a style-transfer tool.** It does not rewrite text into someone's voice; it produces rules a writer or a drafting agent then applies deliberately.

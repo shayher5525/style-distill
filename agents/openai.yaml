@@ -1,0 +1,4 @@
+interface:
+  display_name: "Style distillation"
+  short_description: "Distil your own drafts into an executable style rule library"
+  default_prompt: "Use $style-distill on the drafts in <corpus_dir>: verify authorship, run the measurements, and produce a rule library with a fingerprint card."

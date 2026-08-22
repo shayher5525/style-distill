@@ -83,11 +83,68 @@ rm -rf .claude/skills/style-distill/.git    # so it commits as files, not a nest
 Commit `.claude/skills/style-distill/` and everyone on the project gets the skill.
 To track upstream updates instead, add it as a submodule rather than deleting `.git`.
 
+### Codex CLI
+
+Same layout, different directory. Personal:
+
+```bash
+git clone https://github.com/shayher5525/style-distill.git ~/.codex/skills/style-distill
+```
+
+Per project:
+
+```bash
+git clone https://github.com/shayher5525/style-distill.git .codex/skills/style-distill
+rm -rf .codex/skills/style-distill/.git
+```
+
+Codex invokes skills with `$name` rather than `/name`:
+
+```text
+Use $style-distill on the drafts in ./posts
+```
+
+The repository ships `agents/openai.yaml`, which gives Codex a display name, a one-line
+description, and a default prompt for the skill's entry in its interface. Nothing else is
+required; if the file is absent Codex still loads the skill from `SKILL.md`.
+
+### workbuddy
+
+workbuddy reads skills from `.workbuddy/skills/<name>/SKILL.md` and imports them from a zip
+whose top-level entry is the skill directory:
+
+```bash
+cd ~/Projects && zip -r style-distill.zip style-distill -x '*/.git/*'
+```
+
+Import that zip through workbuddy, or place the directory at
+`.workbuddy/skills/style-distill/` directly.
+
+> **Check what your build supports.** The workbuddy skills seen in the wild are a single
+> `SKILL.md` with no bundled scripts, and script execution is not guaranteed. If
+> `scripts/style_stats.py` cannot be run from inside the skill, use the fallback described in
+> **When the measurement script cannot run** in `SKILL.md`: run the script yourself in a
+> terminal and paste the output, or hand-count and mark the fingerprint card as estimated.
+> The workflow degrades cleanly; it does not silently invent numbers.
+
+### Agent compatibility
+
+| | Skill directory | Invocation | Bundled script | Status |
+|---|---|---|---|---|
+| **Claude Code** | `~/.claude/skills/` or `.claude/skills/` | `/style-distill` | runs | full |
+| **Codex CLI** | `~/.codex/skills/` or `.codex/skills/` | `$style-distill` | runs | full |
+| **workbuddy** | `.workbuddy/skills/` (zip import) | by description | unverified | degraded mode available |
+| **Other agents** | any dir the agent reads | by description | depends | degraded mode available |
+
+All three read the same `SKILL.md` frontmatter (`name`, `description`), so no per-agent edit
+of the skill body is needed. Only the install path and the invocation prefix differ.
+
 ### Verify it loaded
 
-Type `/` and look for `style-distill` in the list. Recent Claude Code versions pick up a
-newly added skill without a restart; if it does not appear, start a new session. Claude will
-also invoke it on its own when a request matches the description, for example:
+In Claude Code type `/`, in Codex type `$`, and look for `style-distill` in the list. Both
+pick up a newly added skill without a restart in recent versions; if it does not appear, start
+a new session. Every agent will also invoke it on its own when a request matches the
+description, for example:
 
 ```text
 Distil my writing style from the drafts in ./posts
@@ -138,6 +195,7 @@ word tokenisation with stopword-boundary filtering on collocations.
 SKILL.md                  the skill (English, canonical)
 i18n/SKILL.zh.md          full Chinese translation
 scripts/style_stats.py    measurement script, zero dependencies
+agents/openai.yaml        optional Codex interface metadata
 examples/corpus/          four synthetic samples in one invented voice
 examples/worked-example.md a complete pass with real output
 ```
@@ -226,10 +284,63 @@ rm -rf .claude/skills/style-distill/.git    # 去掉嵌套仓库，让它作为�
 把 `.claude/skills/style-distill/` 提交进去，项目里每个人就都有了。
 若想持续跟进上游更新，就别删 `.git`，改用 submodule。
 
+### Codex CLI
+
+结构相同，目录不同。个人级：
+
+```bash
+git clone https://github.com/shayher5525/style-distill.git ~/.codex/skills/style-distill
+```
+
+项目级：
+
+```bash
+git clone https://github.com/shayher5525/style-distill.git .codex/skills/style-distill
+rm -rf .codex/skills/style-distill/.git
+```
+
+Codex 的调用前缀是 `$` 而不是 `/`：
+
+```text
+用 $style-distill 蒸馏 ./posts 里我写的稿子
+```
+
+仓库带了 `agents/openai.yaml`，给 Codex 提供技能在界面里的显示名、一句话说明和默认提示词。
+这个文件不是必需的——没有它，Codex 仍会从 `SKILL.md` 正常加载技能。
+
+### workbuddy
+
+workbuddy 从 `.workbuddy/skills/<名称>/SKILL.md` 读技能，并支持用 zip 导入，
+zip 的顶层就是技能目录：
+
+```bash
+cd ~/Projects && zip -r style-distill.zip style-distill -x '*/.git/*'
+```
+
+用 workbuddy 导入这个 zip，或者直接把目录放到 `.workbuddy/skills/style-distill/`。
+
+> **先确认你的版本支持什么。** 目前见到的 workbuddy 技能都是**单个 `SKILL.md`、不带脚本**，
+> 能否执行脚本没有保证。如果技能内跑不了 `scripts/style_stats.py`，就走 `SKILL.md` 里
+> **「当量化脚本无法运行时」** 那一节的降级路径：你自己在终端跑脚本把输出贴给它，
+> 或人工计数并把指纹卡标为估算。**流程会干净地降级，不会偷偷编数字。**
+
+### 各 agent 适用性
+
+| | 技能目录 | 调用方式 | 内置脚本 | 状态 |
+|---|---|---|---|---|
+| **Claude Code** | `~/.claude/skills/` 或 `.claude/skills/` | `/style-distill` | 可执行 | 完整 |
+| **Codex CLI** | `~/.codex/skills/` 或 `.codex/skills/` | `$style-distill` | 可执行 | 完整 |
+| **workbuddy** | `.workbuddy/skills/`（zip 导入） | 按 description 触发 | 未证实 | 有降级模式 |
+| **其他 agent** | 该 agent 读取的任意目录 | 按 description 触发 | 视情况 | 有降级模式 |
+
+三者读的是同一份 `SKILL.md` frontmatter（`name`、`description`），
+**技能正文不需要按 agent 改**，差别只在安装路径和调用前缀。
+
 ### 确认已加载
 
-输入 `/`，列表里应出现 `style-distill`。较新版本的 Claude Code 会即时识别新加入的技能，
-不必重启；没出现就新开一个会话。也可以直接说需求让它自动触发：
+Claude Code 里输入 `/`，Codex 里输入 `$`，列表中应出现 `style-distill`。两者的较新版本
+都会即时识别新加入的技能，不必重启；没出现就新开一个会话。各 agent 也都会在请求与
+description 匹配时自动触发，例如：
 
 ```text
 把 ./posts 里我写的稿子蒸馏成文风规则
