@@ -1,0 +1,188 @@
+# style-distill
+
+Turn "things I have written" into "how to write the next one".
+
+A [Claude Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview)
+that distils a writer's own drafts into an **executable style rule library** — plus a
+zero-dependency measurement script that works on Chinese and English prose.
+
+[中文说明见下](#中文)
+
+---
+
+## The problem
+
+Most style guides describe. They say the tone is *measured*, the structure *complete*, the
+imagery *well used*. That reads as true and is useless at the keyboard. It cannot tell you how
+long a title should be, and it cannot decide whether the sentence you just wrote is yours.
+
+Ask a model to "write in my style" from a guide like that and you get a plausible average of
+everyone's writing.
+
+## What this produces instead
+
+```markdown
+**R-01-D5-1 | Triple rejected-alternative anaphora**
+- Condition: immediately before stating what was actually done
+- Action: list exactly three rejected alternatives as a "We could have ..." triplet,
+          then open the next paragraph with the action taken
+- Form: exactly 3 limbs, one sentence each, ≤10 words each; appears once per piece
+- Evidence: A1, A2, A3, A4 (4 samples) | Grade: firm rule
+- Boundary: one occurrence per piece — a second dilutes it
+- Counter-example: searched A1–A4, none found
+```
+
+Seven parts, all required. The action line starts with a verb and never ends on an adjective.
+The form line carries numbers. The grade is set by the sample count and cannot be promoted by
+hand. And every rule must survive a three-question **transfer test** before it ships.
+
+## Three ideas doing the work
+
+**1. Verify authorship before measuring anything.** Every sample is `self`, `<named person>`,
+or `unverified` — and the default is `unverified`. Only `self` samples feed the statistics.
+
+> In one real deployment, 7 of 30 samples in a style guide turned out to have been written by
+> someone else. They were accepted because they sat in a folder named after the author and
+> because they "read like" their work. One rule derived from that set was *use the second
+> person "you" more often* — the author's own drafts contained the word **zero** times across
+> five pieces. The guide was confidently teaching the inverse of the truth, and nothing in the
+> process would ever have caught it.
+
+**2. Authorship purity beats publication status.** A published piece often carries other
+people's edits. If a draft went out at 61 sentences and came back with 55 changed, the
+published version records the *editor's* style. The author's own pre-review version is the
+better evidence, even though it is the less finished document.
+
+**3. Every rule must transfer.** Swap the subject; if the rule collapses, it was content, not
+style. "Opens by describing the May breeze" fails in December. "Open on a concrete situation
+already in progress, not on a thesis" survives — and that is the rule worth writing down.
+
+## Quick start
+
+```bash
+git clone https://github.com/<you>/style-distill
+cp -r style-distill ~/.claude/skills/style-distill    # or your agent's skills directory
+```
+
+Then ask your agent to distil a corpus, or run the measurements directly:
+
+```bash
+python3 scripts/style_stats.py path/to/corpus --compare   # find which metrics are stable
+python3 scripts/style_stats.py path/to/corpus --top 20    # full per-sample report
+python3 scripts/style_stats.py path/to/corpus --json      # machine-readable
+```
+
+Start with [`examples/worked-example.md`](examples/worked-example.md) — a complete pass over
+four sample pieces, where every number is real script output, including one rule being
+rejected by the transfer test.
+
+## What the script measures
+
+Read-only, standard library only, no network. Chinese and English, detected per document.
+
+Sentence-length distribution (median / mean / p90 / max, short-mid-long bands) · paragraph
+and heading inventory with lengths · bold count and density · punctuation frequencies ·
+anaphora groups and balanced-clause pairs · content-word frequency and collocations ·
+opening and closing sentences.
+
+Chinese uses `jieba` when it is installed and falls back to CJK n-grams with
+substring-coverage de-duplication, so `ABC` does not also report `AB` and `BC`. English uses
+word tokenisation with stopword-boundary filtering on collocations.
+
+## Repository layout
+
+```
+SKILL.md                  the skill (English, canonical)
+i18n/SKILL.zh.md          full Chinese translation
+scripts/style_stats.py    measurement script, zero dependencies
+examples/corpus/          four synthetic samples in one invented voice
+examples/worked-example.md a complete pass with real output
+```
+
+## What this is not
+
+Not a style-transfer tool — it produces rules, not rewritten text. Not an authorship
+detector — it explicitly refuses to infer authorship from style, which is the entire point of
+the first constraint. Not for imitating other people. Not a single-item operation: grading
+needs three or more samples, so it runs as a batch.
+
+## Limitations
+
+The dimension set and thresholds (≥3 samples for a firm rule; the short/long sentence bands)
+were validated on one author's corpus of roughly twenty pieces, predominantly Chinese. They
+are a starting point, not a calibrated instrument. Expect to adjust for other languages, much
+longer forms, or a different genre mix — and say so in the guide when you do.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
+
+---
+
+<a name="中文"></a>
+
+# style-distill（中文）
+
+把「我写过的东西」变成「下次怎么写」。
+
+一个 [Claude Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview)，
+把本人执笔的稿件蒸馏成**可执行的文风规则库**；配套一个零依赖的量化脚本，中英文都能跑。
+
+## 要解决的问题
+
+多数文风指南给的是**描述**——「语气庄重」「结构完整」「善用意象」。这类话读着对，写作时用不上：
+它既不能告诉你标题该几个字，也无法判断你刚写的一句话算不算自己的风格。
+
+拿这种指南让模型「按我的风格写」，得到的是所有人写法的平均值。
+
+## 它产出什么
+
+每条规则七栏齐全：**条件 / 动作 / 形态 / 依据 / 等级 / 边界 / 反例**。
+动作栏必须动词开头、不许形容词收尾；形态栏尽量带数字；等级由样本篇数决定，**不许手动上调**；
+每条规则必须先通过**迁移测试三问**才准落库。
+
+## 三条核心机制
+
+**① 先核作者，再谈统计。** 每篇样本只有三种取值：`本人` / `具体姓名` / `未确认`，**默认是「未确认」**。
+只有 `本人` 的样本参与词频与句法统计。
+
+> 真实案例：某次核查发现，一份文风指南的 30 条样本里有 7 条其实出自他人之手。
+> 它们被接受，只因为躺在以作者命名的目录里，而且「读着像」。
+> 据此抽出的一条规则是「多用第二人称『你』」——而作者本人五篇执笔稿里，「你」出现 **0 次**。
+> 指南一直在自信地教一个与事实完全相反的写法，而整个流程里没有任何环节会发现这一点。
+
+**② 执笔纯度高于发布状态。** 发布稿常含他人改写。一篇送审 61 句、回来改了 55 句的稿子，
+发布版记录的是**编辑**的风格。作者送审前的版本虽然不那么「完成」，却是更好的证据。
+
+**③ 规则必须可迁移。** 换个题材，规则塌了，说明那是内容不是文风。
+「开头写五月的微风」换到冬天就废；「开头用一个正在进行的具体情境，而不是一句论点」活得下来——
+后者才值得写进指南。
+
+## 快速开始
+
+```bash
+python3 scripts/style_stats.py 语料目录 --compare   # 看哪些指标稳定
+python3 scripts/style_stats.py 语料目录 --top 20    # 逐篇完整报告
+```
+
+建议从 [`examples/worked-example.md`](examples/worked-example.md) 读起：四篇样本的完整走查，
+其中每个数字都是脚本真实输出，也包括**一条规则被迁移测试否掉**的过程。
+
+## 脚本测什么
+
+只读、纯标准库、不联网，按文档自动识别中英文。
+
+句长分布（中位／均值／P90／最长，长短句分档）· 段落与标题清单及字数 · 加粗数与千字密度 ·
+标点频次 · 排比（同头句）与对偶候选 · 高频实词与搭配 · 首尾句。
+
+中文有 `jieba` 就用词级切分，没有则走 CJK n-gram 并做覆盖去重——不会把「人工智能」拆成
+「人工」「工智」「智能」各报一遍。英文走词级切分，搭配统计做停用词边界过滤。
+
+## 局限
+
+十四维与阈值（≥3 篇出硬规则、长短句分档）是在一位作者、约二十篇、以中文为主的语料上验证的，
+是起点不是标定好的仪器。换语言、换长得多的文体、换体裁构成都可能要调——**调了就在指南里写明**。
+
+## 许可
+
+MIT。
