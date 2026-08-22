@@ -110,22 +110,31 @@ required; if the file is absent Codex still loads the skill from `SKILL.md`.
 
 ### workbuddy
 
-workbuddy reads skills from `.workbuddy/skills/<name>/SKILL.md` and imports them from a zip
-whose top-level entry is the skill directory:
+WorkBuddy reads skills from `~/.workbuddy/skills/<name>/` globally, or
+`.workbuddy/skills/<name>/` per project. Same `SKILL.md`, and **bundled scripts and reference
+files are supported** — installed WorkBuddy skills ship `scripts/*.py`, `references/*.md`,
+and `index.js` alongside their `SKILL.md`.
+
+```bash
+git clone https://github.com/shayher5525/style-distill.git ~/.workbuddy/skills/style-distill
+rm -rf ~/.workbuddy/skills/style-distill/.git
+```
+
+WorkBuddy also imports a zip whose top-level entry is the skill directory:
 
 ```bash
 cd ~/Projects && zip -r style-distill.zip style-distill -x '*/.git/*'
 ```
 
-Import that zip through workbuddy, or place the directory at
-`.workbuddy/skills/style-distill/` directly.
+The repository ships an optional `workbuddy.json` giving WorkBuddy a bilingual display name
+and description for the skill's entry in its interface. It is not required — installed skills
+without it load fine. (`_skillhub_meta.json`, if you see one, is written by WorkBuddy's
+marketplace installer; do not author it by hand.)
 
-> **Check what your build supports.** The workbuddy skills seen in the wild are a single
-> `SKILL.md` with no bundled scripts, and script execution is not guaranteed. If
-> `scripts/style_stats.py` cannot be run from inside the skill, use the fallback described in
-> **When the measurement script cannot run** in `SKILL.md`: run the script yourself in a
-> terminal and paste the output, or hand-count and mark the fingerprint card as estimated.
-> The workflow degrades cleanly; it does not silently invent numbers.
+> **Verify in the app, not the CLI.** Skills are a WorkBuddy desktop-app feature. The bundled
+> `codebuddy` CLI reports no skills at all in `--print` mode, even for skills the app has
+> installed, so it cannot be used to confirm an install. Open WorkBuddy and check its skills
+> list.
 
 ### Agent compatibility
 
@@ -133,7 +142,7 @@ Import that zip through workbuddy, or place the directory at
 |---|---|---|---|---|
 | **Claude Code** | `~/.claude/skills/` or `.claude/skills/` | `/style-distill` | runs | full |
 | **Codex CLI** | `~/.codex/skills/` or `.codex/skills/` | `$style-distill` | runs | full |
-| **workbuddy** | `.workbuddy/skills/` (zip import) | by description | unverified | degraded mode available |
+| **WorkBuddy** | `~/.workbuddy/skills/` or `.workbuddy/skills/` | by description (desktop app) | runs | full — verify in the app, not the CLI |
 | **Other agents** | any dir the agent reads | by description | depends | degraded mode available |
 
 All three read the same `SKILL.md` frontmatter (`name`, `description`), so no per-agent edit
@@ -196,6 +205,7 @@ SKILL.md                  the skill (English, canonical)
 i18n/SKILL.zh.md          full Chinese translation
 scripts/style_stats.py    measurement script, zero dependencies
 agents/openai.yaml        optional Codex interface metadata
+workbuddy.json            optional WorkBuddy interface metadata
 examples/corpus/          four synthetic samples in one invented voice
 examples/worked-example.md a complete pass with real output
 ```
@@ -310,19 +320,27 @@ Codex 的调用前缀是 `$` 而不是 `/`：
 
 ### workbuddy
 
-workbuddy 从 `.workbuddy/skills/<名称>/SKILL.md` 读技能，并支持用 zip 导入，
-zip 的顶层就是技能目录：
+WorkBuddy 全局技能在 `~/.workbuddy/skills/<名称>/`，项目级在 `.workbuddy/skills/<名称>/`。
+`SKILL.md` 格式相同，且**支持内置脚本与参考文件**——已安装的 WorkBuddy 技能里带着
+`scripts/*.py`、`references/*.md`、`index.js`。
+
+```bash
+git clone https://github.com/shayher5525/style-distill.git ~/.workbuddy/skills/style-distill
+rm -rf ~/.workbuddy/skills/style-distill/.git
+```
+
+也支持 zip 导入，zip 顶层就是技能目录：
 
 ```bash
 cd ~/Projects && zip -r style-distill.zip style-distill -x '*/.git/*'
 ```
 
-用 workbuddy 导入这个 zip，或者直接把目录放到 `.workbuddy/skills/style-distill/`。
+仓库带了可选的 `workbuddy.json`，为 WorkBuddy 界面提供双语显示名与说明。它不是必需的——
+没有它的技能照样加载。（若看到 `_skillhub_meta.json`，那是 WorkBuddy 市场安装器写的，不要手写。）
 
-> **先确认你的版本支持什么。** 目前见到的 workbuddy 技能都是**单个 `SKILL.md`、不带脚本**，
-> 能否执行脚本没有保证。如果技能内跑不了 `scripts/style_stats.py`，就走 `SKILL.md` 里
-> **「当量化脚本无法运行时」** 那一节的降级路径：你自己在终端跑脚本把输出贴给它，
-> 或人工计数并把指纹卡标为估算。**流程会干净地降级，不会偷偷编数字。**
+> **在应用里验证，别用 CLI。** 技能是 WorkBuddy 桌面应用的功能。随附的 `codebuddy` CLI 在
+> `--print` 模式下**一个技能都不报**，连应用自己装的技能也不报，因此不能用它确认安装结果。
+> 打开 WorkBuddy 看它的技能列表。
 
 ### 各 agent 适用性
 
@@ -330,7 +348,7 @@ cd ~/Projects && zip -r style-distill.zip style-distill -x '*/.git/*'
 |---|---|---|---|---|
 | **Claude Code** | `~/.claude/skills/` 或 `.claude/skills/` | `/style-distill` | 可执行 | 完整 |
 | **Codex CLI** | `~/.codex/skills/` 或 `.codex/skills/` | `$style-distill` | 可执行 | 完整 |
-| **workbuddy** | `.workbuddy/skills/`（zip 导入） | 按 description 触发 | 未证实 | 有降级模式 |
+| **WorkBuddy** | `~/.workbuddy/skills/` 或 `.workbuddy/skills/` | 按 description 触发（桌面应用） | 可执行 | 完整——在应用里验证，CLI 验不了 |
 | **其他 agent** | 该 agent 读取的任意目录 | 按 description 触发 | 视情况 | 有降级模式 |
 
 三者读的是同一份 `SKILL.md` frontmatter（`name`、`description`），

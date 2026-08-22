@@ -1,0 +1,6 @@
+{
+  "display_name": "个人文风蒸馏",
+  "display_name_en": "Style Distillation",
+  "description_zh": "把本人执笔的稿件蒸馏成可执行的文风规则库：作者核验、量化取数、十四维蒸馏、迁移测试",
+  "description_en": "Distil a writer's own drafts into an executable style rule library: authorship verification, quantified measurement, fourteen dimensions, transfer test"
+}
