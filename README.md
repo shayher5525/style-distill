@@ -57,20 +57,63 @@ better evidence, even though it is the less finished document.
 style. "Opens by describing the May breeze" fails in December. "Open on a concrete situation
 already in progress, not on a thesis" survives — and that is the rule worth writing down.
 
-## Quick start
+## Installation
+
+This repository **is** the skill: `SKILL.md` sits at the root, with `scripts/` and `examples/`
+alongside it. Install it by placing the whole directory into a skills folder — copying
+`SKILL.md` on its own will break the script path it refers to.
+
+The directory name must match the `name` field in the frontmatter: **`style-distill`**.
+
+### Claude Code — personal skill (available in every project)
 
 ```bash
-git clone https://github.com/<you>/style-distill
-cp -r style-distill ~/.claude/skills/style-distill    # or your agent's skills directory
+git clone https://github.com/shayher5525/style-distill.git ~/.claude/skills/style-distill
 ```
 
-Then ask your agent to distil a corpus, or run the measurements directly:
+### Claude Code — project skill (checked in, shared with a team)
+
+From the root of the project that will use it:
+
+```bash
+git clone https://github.com/shayher5525/style-distill.git .claude/skills/style-distill
+rm -rf .claude/skills/style-distill/.git    # so it commits as files, not a nested repo
+```
+
+Commit `.claude/skills/style-distill/` and everyone on the project gets the skill.
+To track upstream updates instead, add it as a submodule rather than deleting `.git`.
+
+### Verify it loaded
+
+Type `/` and look for `style-distill` in the list. Recent Claude Code versions pick up a
+newly added skill without a restart; if it does not appear, start a new session. Claude will
+also invoke it on its own when a request matches the description, for example:
+
+```text
+Distil my writing style from the drafts in ./posts
+```
+
+### Prefer the Chinese version of the skill
+
+The English `SKILL.md` is canonical; `i18n/SKILL.zh.md` is a full translation. To have the
+agent read Chinese instead:
+
+```bash
+cd ~/.claude/skills/style-distill && cp SKILL.md i18n/SKILL.en.md && cp i18n/SKILL.zh.md SKILL.md
+```
+
+### Script only, no agent
+
+The measurement script is useful on its own and needs nothing installed:
 
 ```bash
 python3 scripts/style_stats.py path/to/corpus --compare   # find which metrics are stable
 python3 scripts/style_stats.py path/to/corpus --top 20    # full per-sample report
 python3 scripts/style_stats.py path/to/corpus --json      # machine-readable
 ```
+
+Python 3.8+, standard library only. `jieba` is used for Chinese word segmentation if it is
+already installed, and a CJK n-gram fallback runs when it is not.
 
 Start with [`examples/worked-example.md`](examples/worked-example.md) — a complete pass over
 four sample pieces, where every number is real script output, including one rule being
@@ -158,12 +201,59 @@ MIT. See [LICENSE](LICENSE).
 「开头写五月的微风」换到冬天就废；「开头用一个正在进行的具体情境，而不是一句论点」活得下来——
 后者才值得写进指南。
 
-## 快速开始
+## 安装
+
+**这个仓库本身就是技能**：`SKILL.md` 在根目录，`scripts/` 与 `examples/` 与它并列。
+安装时要把**整个目录**放进技能目录——只复制 `SKILL.md` 会让它引用的脚本路径失效。
+
+目录名必须与 frontmatter 里的 `name` 一致：**`style-distill`**。
+
+### Claude Code · 个人技能（所有项目可用）
+
+```bash
+git clone https://github.com/shayher5525/style-distill.git ~/.claude/skills/style-distill
+```
+
+### Claude Code · 项目技能（随项目提交，团队共用）
+
+在要使用它的项目根目录下：
+
+```bash
+git clone https://github.com/shayher5525/style-distill.git .claude/skills/style-distill
+rm -rf .claude/skills/style-distill/.git    # 去掉嵌套仓库，让它作为普通文件提交
+```
+
+把 `.claude/skills/style-distill/` 提交进去，项目里每个人就都有了。
+若想持续跟进上游更新，就别删 `.git`，改用 submodule。
+
+### 确认已加载
+
+输入 `/`，列表里应出现 `style-distill`。较新版本的 Claude Code 会即时识别新加入的技能，
+不必重启；没出现就新开一个会话。也可以直接说需求让它自动触发：
+
+```text
+把 ./posts 里我写的稿子蒸馏成文风规则
+```
+
+### 想让技能用中文
+
+英文 `SKILL.md` 是正本，`i18n/SKILL.zh.md` 是全文翻译。要让 agent 读中文版：
+
+```bash
+cd ~/.claude/skills/style-distill && cp SKILL.md i18n/SKILL.en.md && cp i18n/SKILL.zh.md SKILL.md
+```
+
+### 只用脚本，不装技能
+
+量化脚本可以独立使用，什么都不用装：
 
 ```bash
 python3 scripts/style_stats.py 语料目录 --compare   # 看哪些指标稳定
 python3 scripts/style_stats.py 语料目录 --top 20    # 逐篇完整报告
+python3 scripts/style_stats.py 语料目录 --json      # 供程序解析
 ```
+
+Python 3.8+，纯标准库。装了 `jieba` 就用它做中文分词，没装则走 CJK n-gram 回退。
 
 建议从 [`examples/worked-example.md`](examples/worked-example.md) 读起：四篇样本的完整走查，
 其中每个数字都是脚本真实输出，也包括**一条规则被迁移测试否掉**的过程。
